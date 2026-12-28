@@ -73,3 +73,13 @@ def test_legacy_date_tolerates_weekday_typos():
     assert parse_legacy_date("Monday, August 30th, 2010") == date(2010, 8, 30)
     assert parse_legacy_date("Wednesday, October 01, 2013") == date(2013, 10, 1)
     assert parse_legacy_date("no date here") is None
+
+
+def test_mixed_heading_levels_with_misspelled_transcript():
+    rendered = "<h3>Summary:</h3><p>News.</p><h4>Trascript:</h4><p>HOST: Hello.</p>"
+    assert parse_rendered_html(rendered) == ("News.", "HOST: Hello.")
+
+
+def test_level_four_summary_is_separate_from_speech():
+    rendered = "<h4>Summary</h4><p>News.</p><h4>Transcript</h4><p>HOST: Hello.</p>"
+    assert parse_rendered_html(rendered) == ("News.", "HOST: Hello.")

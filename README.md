@@ -69,6 +69,8 @@ uv run msnbc-transcripts to-parquet data/transcripts.jsonl --out data/transcript
 uv run msnbc-transcripts to-parquet data/msnbc_transcripts_api_2010-2022_metadata.csv --html-dir data/transcripts_html --out data/api.parquet
 ```
 
+To apply parser corrections such as recognizing level-four section headings, use the metadata CSV and saved HTML as in the second command. Converting an existing JSONL checkpoint reuses its stored summaries, text and counts.
+
 ### Upload
 
 The `upload` command reads `DATAVERSE_API_TOKEN` from the environment and adds the specified file to Dataverse. It does not publish a dataset version.

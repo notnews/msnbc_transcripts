@@ -95,8 +95,8 @@ def parse_rendered_html(rendered: str) -> tuple[str | None, str]:
     soup = BeautifulSoup(rendered, "html.parser")
     sections: dict[str, list[str]] = {"summary": [], "transcript": []}
     current = "transcript"
-    for node in soup.find_all(["h2", "h3", "p"]):
-        if node.name in {"h2", "h3"}:
+    for node in soup.find_all(["h2", "h3", "h4", "p"]):
+        if node.name != "p":
             heading = normalize_space(node.get_text()).lower()
             current = "summary" if heading.startswith("summary") else "transcript"
             continue
