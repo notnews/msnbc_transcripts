@@ -83,3 +83,25 @@ def test_mixed_heading_levels_with_misspelled_transcript():
 def test_level_four_summary_is_separate_from_speech():
     rendered = "<h4>Summary</h4><p>News.</p><h4>Transcript</h4><p>HOST: Hello.</p>"
     assert parse_rendered_html(rendered) == ("News.", "HOST: Hello.")
+
+
+def test_incomplete_legacy_dates_do_not_depend_on_today():
+    assert parse_legacy_date("2011") is None
+    assert parse_legacy_date("February 2011") is None
+    assert parse_legacy_date("Thu, February 2011") is None
+    assert parse_legacy_date("February 29, 2012") == date(2012, 2, 29)
+
+
+def test_incomplete_legacy_title_uses_page_timestamp():
+    page = (
+        "<h1 class=\"entry-title\">'Show' for February 2011</h1>"
+        '<abbr class="dtstamp" title="2011-02-09T19:00:00"></abbr>'
+    )
+    assert parse_legacy_page(page, LEGACY_URL).aired_date == date(2011, 2, 9)
+
+
+def test_legacy_program_can_contain_for():
+    page = "<h1 class=\"entry-title\">'Wait for It' for May 1, 2011</h1>"
+    transcript = parse_legacy_page(page, LEGACY_URL)
+    assert transcript.program == "Wait for It"
+    assert transcript.aired_date == date(2011, 5, 1)

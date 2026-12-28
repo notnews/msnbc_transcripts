@@ -13,7 +13,7 @@ from __future__ import annotations
 import html
 import re
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -30,7 +30,7 @@ API_TITLE_INFIX = re.compile(r"TRANSCRIPT:\s*(?:[\d/]+,?\s*)?(?P<program>.+?)\.?
 API_TITLE_DATED = re.compile(r"^(?P<program>.+?),\s*[\d/]+\s*$")
 DATE_TOKEN = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b")
 # "'The Rachel Maddow Show' for Monday, August 30th, 2010"
-LEGACY_TITLE = re.compile(r"^'?(?P<program>.+?)'?\s+for\s+(?P<date>.+)$", re.DOTALL)
+LEGACY_TITLE = re.compile(r"^(?P<program>.+)\s+for\s+(?P<date>.+)$", re.DOTALL)
 GUESTS_PREFIX = re.compile(r"^Guests?:\s*", re.IGNORECASE)
 # Legacy pages end with a copyright block ("<Copy: Content and programming
 # copyright 2010 MSNBC ...", then "Copyright 2010 Roll Call, Inc. ..."), a
@@ -181,7 +181,14 @@ def parse_legacy_date(text: str) -> date | None:
     if not re.search(r"\b(?:19|20)\d{2}\b", cleaned):
         return None
     try:
-        return dateparser.parse(cleaned, fuzzy=True).date()
+        # Missing fields inherit the default. Space the days more than a
+        # week apart so a weekday alone cannot resolve to the same date.
+        first = datetime(2000, 1, 1, tzinfo=UTC)
+        second = datetime(2000, 12, 15, tzinfo=UTC)
+        parsed = dateparser.parse(cleaned, fuzzy=True, default=first).date()
+        if parsed == dateparser.parse(cleaned, fuzzy=True, default=second).date():
+            return parsed
+        return None
     except (ValueError, OverflowError):
         return None
 
@@ -203,7 +210,7 @@ def parse_legacy_page(page: str, url: str) -> Transcript:
     program = None
     aired: date | None = None
     if title and (match := LEGACY_TITLE.match(title)):
-        program = match["program"].strip()
+        program = match["program"].strip(" '")
         aired = parse_legacy_date(match["date"])
     stamp = soup.find("abbr", class_="dtstamp")
     aired_time = None

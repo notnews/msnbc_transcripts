@@ -32,7 +32,7 @@ API JSONL also retains `show_ids`, `shows`, and source metadata. Empty taxonomy 
 
 The original API result of 10,744 posts was trimmed to 10,739 through 2022-10-04. The release has a September 2010–June 2011 gap. All 10,739 local metadata rows have empty `show_ids`; this reflects missing post-to-taxonomy assignments in the response, not proof that the programs are unknown. The 216-entry shows CSV contains taxonomy counts, not verified transcript counts per show. New scraping resolves `/show?post=<id>` only for posts carrying show IDs.
 
-Legacy dates contain typos such as “Thusday” and “Februrary”. The NBC repository documents the same ND1TCV corpus; do not add its count as a separate collection. Exact-URL deduplication does not resolve aliases across msnbc.com and ms.now.
+Legacy dates contain typos such as “Thusday” and “Februrary”. If a legacy title lacks a complete date, the parser uses the page timestamp when available and otherwise leaves the date empty. The NBC repository documents the same ND1TCV corpus; do not add its count as a separate collection. Exact-URL deduplication does not resolve aliases across msnbc.com and ms.now.
 
 ## Collection methods
 
